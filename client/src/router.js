@@ -14,6 +14,12 @@ const routes = [
     component: () => import('@/components/pages/LoginView.vue'),
     meta: { title: 'Log in', bare: true },
   },
+  {
+  path: '/apply',
+  name: 'apply',
+  component: () => import('@/components/pages/ApplyView.vue'),
+  meta: { title: 'Apply' },
+},
   // '/:pathMatch(.*)*' = any unspecified route
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

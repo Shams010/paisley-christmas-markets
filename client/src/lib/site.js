@@ -50,6 +50,7 @@ export const returnTo = ref('home')
 function show(label, value) {
 
   log.value = `${label}\n${JSON.stringify(value, null, 2)}`
+  if (import.meta.env.DEV) console.log(label, value)
 }
 
 // Calls the API, shows the result in the log and returns it. 

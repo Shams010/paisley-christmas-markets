@@ -11,7 +11,7 @@ const password = ref('')
 const confirm = ref('')     // confirm as in password
 const busy = ref(false)     // 'true' when waiting for server
 const error = ref('')
-const fieldErrors = ref({}) // error per field as json
+const fieldErrors = ref({}) // error per field as object
 const signedUp = ref(false)
 
 
@@ -61,17 +61,13 @@ function checkForm() {
 }
 
 // After a successful login, leave the login page.
-// This reacts to the login itself (user changing from null to a user),
-// so it works even if the signIn call never reports back.
 function redirectAfterLogin() {
-  busy.value = false                  // un-stick the button
-  const target = returnTo.value       // where they came from, if anywhere
+  busy.value = false 
+  const target = returnTo.value
   returnTo.value = null
   go(target && router.hasRoute(target) ? target : 'home')
 }
 
-// watch(user, …) runs whenever user changes.
-// When it changes to a real user while on the Log in tab, redirect.
 watch(user, (u) => {
   if (u && mode.value === 'login') redirectAfterLogin()
 })
@@ -126,7 +122,7 @@ async function submit() {
 </script>
 <template>
   <!-- MAIN CARD -->
-  <div class="relative mx-auto max-w-md bg-cream mt-32 p-8 pb-18 rounded-md">
+  <div class="relative h-full sm:h-auto w-full sm:mx-auto sm:max-w-md bg-cream sm:mt-32 p-8 rounded-md">
     <button class="text-muted hover:text-pine absolute left-4 top-4 flex items-center gap-1"
     @click="goBack()">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -138,10 +134,10 @@ async function submit() {
     <h1 class="text-4xl pt-8">{{ mode === 'login' ? 'Log in' : 'Create an account' }}</h1>
     <p class="mt-2 text-muted">For traders and market organisers.</p>
 
-    <!--  -->
+    <!-- CONTENT -->
     <div class="mt-6">
-      <!-- TABS: two buttons; the active one gets a wine underline.
-           role="tablist"/"tab" tell screen readers these are tabs. -->
+
+      <!-- TABS -->
       <div class="mb-6 flex gap-6 border-b border-line" role="tablist">
         <button
           v-for="[key, label] in [['login', 'Log in'], ['signup', 'Create account']]"
@@ -156,17 +152,23 @@ async function submit() {
         </button>
       </div>
 
-      <!-- AFTER SIGN-UP: replaces the form with instructions -->
+      <!-- AFTER SIGN-UP -->
       <div v-if="signedUp" role="status" class="space-y-3 text-sm">
         <p class="font-medium text-pine">Check your email</p>
         <p>We've sent a link to <strong>{{ email }}</strong>. Click it to confirm your account, then log in here.</p>
-        <button class="btn-text" @click="switchMode('login')">Go to log in →</button>
+        <button class="text-muted hover:text-pine left-4 top-4 flex items-center mx-auto gap-1"
+        @click="switchMode('login')">
+        Go to log in    
+          <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
       </div>
 
 
       <form v-else class="space-y-4" novalidate @submit.prevent="submit">
         <!-- General error (e.g. wrong password) -->
-        <p v-if="error" role="alert" class="rounded-none border-l-4 border-red-700 bg-red-50 p-3 text-sm text-red-800">
+        <p v-if="error" role="alert" class="rounded-none border-l-4 border-red-700 bg-rose-200 p-3 text-sm text-red-800">
           {{ error }}
         </p>
 
