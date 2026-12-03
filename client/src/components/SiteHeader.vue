@@ -1,0 +1,117 @@
+<script setup>
+import { ref, computed } from 'vue'
+import { tab, tabs, market, user, isAdmin, go, dateRange, signOut } from '@/lib/site'
+
+// Mobile menu
+const menuOpen = ref(false)
+
+
+// Tabs that are actively shown
+const mainTabs = computed(() =>
+  tabs.filter(([key]) => ['home', 'traders', 'map', 'apply', 'contact'].includes(key)),
+)
+
+// Switches tab and closes the mobile menu if it is active
+function navigate(key) {
+  go(key)
+  menuOpen.value = false
+}
+
+// Log out and close the mobile menu
+async function logOut() {
+  menuOpen.value = false
+  await signOut()
+}
+</script>
+<template>
+  <header
+    class="sticky top-0 z-40 text-white shadow-md"
+    :style="{ background: market?.primary_colour ?? '#7a1f2b' }"
+  >
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+
+      <!-- Market Name -->
+      <button class="text-left" @click="navigate('home')">
+        <span class="block font-serif text-lg font-semibold leading-tight">
+          {{ market?.name ?? 'Loading…' }}
+        </span>
+        <span v-if="dateRange" class="block text-xs opacity-80">{{ dateRange }}</span>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden items-center gap-6 md:flex" aria-label="Main">
+
+        <button
+          v-for="[key, label] in mainTabs"
+          :key="key"
+          class="nav-link text-md uppercase hover:font-bold transition-all text-center"
+          :class="tab === key && 'text-gold font-bold transition-all'"
+          :aria-current="tab === key ? 'page' : undefined"
+          @click="navigate(key)"
+        >
+          {{ label }}
+        </button>
+
+        <!-- Admin-only -->
+        <button
+          v-if="isAdmin"
+          class="nav-link text-sm font-medium ml-4"
+          :class="tab === 'admin' && 'is-active'"
+          @click="navigate('admin')"
+        >
+          Admin
+        </button>
+
+        <!-- Log-in variant -->
+        <button
+        class="nav-link ml-4 text-center text-sm font-medium uppercase transition-all hover:font-bold"
+        :class="tab === 'account' && 'is-active'"
+        @click="navigate(user ? 'account' : 'login')"
+        >
+            {{ user ? 'My account' : 'Log in' }}
+        </button>
+        <!-- Log out -->
+        <button
+        v-if="user"
+        class="nav-link text-center text-sm font-medium uppercase transition-all hover:font-bold"
+        @click="logOut()"
+        >
+            Log out
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        class="rounded p-2 hover:bg-white/10 md:hidden"
+        :aria-expanded="menuOpen"
+        aria-controls="mobile-menu"
+        aria-label="Menu"
+        @click="menuOpen = !menuOpen"
+      >
+        <!-- Icon -->
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path v-if="!menuOpen" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          <path v-else stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <nav v-if="menuOpen" id="mobile-menu" class="space-y-1 border-t border-white/20 px-4 py-3 md:hidden transition-all" aria-label="Main">
+      <button
+        v-for="[key, label] in mainTabs"
+        :key="key"
+        class="nav-link block w-full text-left"
+        :class="tab === key && 'is-active'"
+        @click="navigate(key)"
+      >
+        {{ label }}
+      </button>
+      <button v-if="isAdmin" class="nav-link block w-full text-left" @click="navigate('admin')">Admin</button>
+      <button class="nav-link block w-full text-left font-medium" @click="navigate('account')">
+        {{ user ? 'My account' : 'Log in' }}
+      </button>
+      <button v-if="user" class="nav-link block w-full text-left" @click="logOut()">Log out</button>
+    </nav>
+  </header>
+</template>

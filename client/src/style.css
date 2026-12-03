@@ -1,1 +1,121 @@
 @import "tailwindcss";
+
+@theme {
+
+    /* Main colours */
+    --color-wine: #7a1f2b;
+    --color-wine-dark: #5e1721;
+    
+    /* Secondary colours */
+    --color-pine: #1f4d3a;
+    --color-pine-pale: #3e8a79;
+    --color-gold: #d4a93a;
+    --color-gold-light: #e8c468;
+
+    /* Backgrounds */
+    --color-parchment: #ede5d8;
+    --color-cream: #faf7f2;
+    --color-line: #ddd3c3;
+
+    /* Text */
+    --color-ink: #1c1917;
+    --color-muted: #57534e;
+
+
+
+    /* Fonts */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Fraunces", ui-serif, Georgia, serif;
+}
+
+@layer base {
+    body {
+        background: var(--color-parchment);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+    }
+
+    h1, h2, h3 {
+        font-family: var(--font-serif);
+        font-weight: 600;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-gold);
+        outline-offset: 2px;
+    }
+
+    button {
+        cursor: pointer;
+    }
+}
+
+@components {
+
+    .card {
+        background: var(--color-cream);
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+
+    .field {
+        width: 100%;
+        background: var(--color-cream);
+        border: 1px solid var(--color-line);
+        border-radius: 4px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    .field:focus {
+        outline: none;
+        border-color: var(--color-wine);
+        box-shadow: 0 0 0 3px rgb(122 31 43 / 0.15);
+    }
+
+    .btn-main {
+        display: inline-block;
+        background: var(--color-wine);
+        color: white;
+        border-radius: 4px;
+        padding: 0.5rem 1.1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: background-color 0.15s;
+    }
+
+    .btn-text {
+        color: var(--color-pine);
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.25rem;
+        transition: color 0.15s;
+    }
+    .btn-text:hover {
+        color: var(--color-wine);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .nav-link {
+        padding: 0.25rem 0.125rem;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-link:hover {
+        color: var(--color-gold-light);
+        border-color: var(--color-gold-light)
+    }
+    .nav-link.is-active {
+        border-color: white;
+    }
+
+    .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 4px;
+        background: var(--color-pine-pale);
+        color: var(--color-pine);
+    }
+}
