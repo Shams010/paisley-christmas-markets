@@ -59,10 +59,10 @@ function focusField(field) {
 }
 
 
-// function goLogin() {
-//     returnTo.value = 'apply'
-//     go('login')
-// }
+function goLogin() {
+  returnTo.value = 'apply'
+  go('login')
+}
 
 // Send user to account page (after submitting or cancelling)
 function goToAccount() {

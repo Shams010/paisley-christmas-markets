@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { analytics } from '@/lib/analytics'
+import { api } from '@/lib/api'
 
 const routes = [
   {
@@ -15,11 +16,26 @@ const routes = [
     meta: { title: 'Log in', bare: true },
   },
   {
-  path: '/apply',
-  name: 'apply',
-  component: () => import('@/components/pages/ApplyView.vue'),
-  meta: { title: 'Apply' },
-},
+    path: '/apply',
+    name: 'apply',
+    component: () => import('@/components/pages/ApplyView.vue'),
+    meta: { title: 'Apply' },
+  },
+  {
+    path: '/account',
+    name: 'account',
+    component: () => import('@/components/pages/AccountView.vue'),
+    meta: { title: 'My account' },
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('@/components/pages/AdminView.vue'),
+    meta: { title: 'Admin' },
+    // beforeEnter runs before the page opens; if the user isn't admin, they're redirrected home
+    beforeEnter: async () => (await api.isAdmin()) || { name: 'home' },
+  },
+
   // '/:pathMatch(.*)*' = any unspecified route
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

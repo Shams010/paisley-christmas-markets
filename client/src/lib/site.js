@@ -88,9 +88,14 @@ function refreshUser(u) {
   isAdmin.value = u?.app_metadata?.role === 'admin'
 }
 
+let started = false
+
 // Initialises site (only called once in App.vue)
 export async function initSite() {
   
+  if (started) return
+  started = true
+
   // Refresh user whenever authentifying
   api.onAuthChange(refreshUser)         
   
@@ -107,7 +112,7 @@ export async function signOut() {
   go('home')
 }
 
-// ---- [ Formatting stuff] ---------------------------------------------------
+// ---- [ Formatting stuff ] ---------------------------------------------------
 
 export const dateRange = computed(() => {
   const m = market.value

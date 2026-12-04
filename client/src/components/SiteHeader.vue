@@ -39,45 +39,60 @@ async function logOut() {
       </button>
 
       <!-- Desktop Menu -->
-      <nav class="hidden items-center gap-6 md:flex" aria-label="Main">
-
-        <button
-          v-for="[key, label] in mainTabs"
-          :key="key"
-          class="nav-link text-md uppercase hover:font-bold transition-all text-center"
-          :class="tab === key && 'text-gold font-bold transition-all'"
-          :aria-current="tab === key ? 'page' : undefined"
-          @click="navigate(key)"
-        >
-          {{ label }}
-        </button>
+      <nav class="hidden items-center md:flex" aria-label="Main">
+        <div class="flex gap-6">
+          <!-- Regular nav -->
+          <button
+            v-for="[key, label] in mainTabs"
+            :key="key"
+            class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
+            :class="tab === key && 'text-gold transition-all'"
+            :aria-current="tab === key ? 'page' : undefined"
+            @click="navigate(key)"
+          >
+            {{ label }}
+          </button>
+        </div>
+        
 
         <!-- Admin-only -->
-        <button
+        <div
           v-if="isAdmin"
-          class="nav-link text-sm font-medium ml-4"
+          class="nav-link flex flex-row text-md font-serif hover:text-amber-100 transition-all text-center"
           :class="tab === 'admin' && 'is-active'"
           @click="navigate('admin')"
         >
-          Admin
-        </button>
+          <div class="ml-6 border-r-2 border-[#6d111f]"></div>
+          <div class="ml-5"></div>
+          <button @click="navigate('admin')">
+            Admin
+          </button>
+          
+        </div>
 
         <!-- Log-in variant -->
-        <button
-        class="nav-link ml-4 text-center text-sm font-medium uppercase transition-all hover:font-bold"
-        :class="tab === 'account' && 'is-active'"
-        @click="navigate(user ? 'account' : 'login')"
-        >
-            {{ user ? 'My account' : 'Log in' }}
-        </button>
-        <!-- Log out -->
-        <button
-        v-if="user"
-        class="nav-link text-center text-sm font-medium uppercase transition-all hover:font-bold"
-        @click="logOut()"
-        >
-            Log out
-        </button>
+        <div class="flex flex-row">
+          <div class="ml-6 border-r-2 border-[#6d111f]"></div>
+          <div class="ml-5"></div>
+          <div class="flex flex-row gap-6">
+            
+            <button
+            class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
+            :class="tab === 'account' && 'is-active'"
+            @click="navigate(user ? 'account' : 'login')"
+            >
+                {{ user ? 'My Account' : 'Log In' }}
+            </button>
+            <!-- Log out -->
+            <button
+            v-if="user"
+            class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
+            @click="logOut()"
+            >
+                Log out
+            </button>
+          </div>
+        </div>
       </nav>
 
       <!-- Mobile Menu Button -->
