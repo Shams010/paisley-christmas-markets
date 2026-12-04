@@ -569,7 +569,6 @@ const inputClass = (field) => ['field', formErrors.value?.[field] && 'border-red
         </button>
       </div>
 
-      <!-- Privacy link directly under the form (your friend's report requires this) -->
       <p class="mt-6 text-xs text-muted">
         Read how we use your information in our
         <button type="button" class="underline" @click="go('privacy')">privacy notice</button>.

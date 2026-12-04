@@ -371,7 +371,6 @@ onMounted(() => {
         </div>
         <p class="mt-2">{{ e.message }}</p>
         <div class="mt-3 flex gap-4">
-          <!-- "Acknowledge" is required by your friend's report -->
           <button v-if="e.status === 'new'" class="rounded-lg bg-pine px-2 py-1 text-white font-bold hover:bg-pine-pale hover:text-emerald-300 transition-colors" @click="setEnquiryStatus(e.id, 'acknowledged')">Acknowledge</button>
           <button v-if="e.status !== 'closed'" class="btn-text text-ink hover:text-rose-800 transition-colors" @click="setEnquiryStatus(e.id, 'closed')">Close</button>
         </div>
