@@ -127,3 +127,12 @@ export const fmtDay = (d) =>
 
 // Format as "HH:MM"
 export const fmtTime = (t) => (t ?? '').slice(0, 5)
+
+// ---- [ Privacy stuff ] ------------------------------------------------------------------------
+
+export const statsOff = ref(analytics.isOptedOut())
+
+export function toggleStats() {
+  statsOff.value = !statsOff.value
+  analytics.setOptOut(statsOff.value)
+}

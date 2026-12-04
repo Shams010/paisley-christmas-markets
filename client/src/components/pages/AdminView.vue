@@ -364,16 +364,16 @@ onMounted(() => {
 
       <p v-if="!enquiries.length" class="text-muted">No enquiries.</p>
 
-      <article v-for="e in enquiries" :key="e.id" class="card text-sm">
+      <article v-for="e in enquiries" :key="e.id" class="card border border-line bg-cream p-3 rounded-md text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p><strong>{{ e.name || 'Anonymous' }}</strong> <span class="text-muted">{{ e.email }}</span></p>
-          <span class="tag">{{ e.type.replaceAll('_', ' ') }} · {{ e.status }}</span>
+          <span class="tag bg-parchment text-muted p-1.5 rounded-4xl">{{ e.type.replaceAll('_', ' ') }} · {{ e.status }}</span>
         </div>
         <p class="mt-2">{{ e.message }}</p>
         <div class="mt-3 flex gap-4">
           <!-- "Acknowledge" is required by your friend's report -->
-          <button v-if="e.status === 'new'" class="btn-main" @click="setEnquiryStatus(e.id, 'acknowledged')">Acknowledge</button>
-          <button v-if="e.status !== 'closed'" class="btn-text" @click="setEnquiryStatus(e.id, 'closed')">Close</button>
+          <button v-if="e.status === 'new'" class="rounded-lg bg-pine px-2 py-1 text-white font-bold hover:bg-pine-pale hover:text-emerald-300 transition-colors" @click="setEnquiryStatus(e.id, 'acknowledged')">Acknowledge</button>
+          <button v-if="e.status !== 'closed'" class="btn-text text-ink hover:text-rose-800 transition-colors" @click="setEnquiryStatus(e.id, 'closed')">Close</button>
         </div>
       </article>
     </div>
@@ -393,7 +393,7 @@ onMounted(() => {
       <!-- Existing announcements -->
       <div class="space-y-3">
         <p v-if="!adminNews.length" class="text-muted">No announcements yet.</p>
-        <article v-for="a in adminNews" :key="a.id" class="bg-cream p-2 rounded-lg text-sm">
+        <article v-for="a in adminNews" :key="a.id" class="bg-cream p-2 rounded-lg text-sm border border-line">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-lg">{{ a.title }}</h3>
             <span class="my-auto tag px-2 py-0.5 text-sm rounded-4xl uppercase bg-pine text-white" :class="a.published && 'bg-pine text-white'">{{ a.published ? 'Published' : 'Draft' }}</span>

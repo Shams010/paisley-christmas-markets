@@ -35,6 +35,30 @@ const routes = [
     // beforeEnter runs before the page opens; if the user isn't admin, they're redirrected home
     beforeEnter: async () => (await api.isAdmin()) || { name: 'home' },
   },
+  {
+    path: '/privacy',
+    name: 'privacy',
+    component: () => import('@/components/pages/PrivacyView.vue'),
+    meta: { title: 'Privacy notice' },
+  },
+  {
+    path: '/contact',
+    name: 'contact',
+    component: () => import('@/components/pages/ContactView.vue'),
+    meta: { title: 'Contact' },
+  },
+  {
+    path: '/traders',
+    name: 'traders',
+    component: () => import('@/components/pages/TradersView.vue'),
+    meta: { title: 'Traders' },
+  },
+  {
+    path: '/map',
+    name: 'map',
+    component: () => import('@/components/pages/StallMapView.vue'),
+    meta: { title: 'Stall map' },
+  },
 
   // '/:pathMatch(.*)*' = any unspecified route
   { path: '/:pathMatch(.*)*', redirect: '/' },

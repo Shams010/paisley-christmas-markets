@@ -97,7 +97,6 @@ function scrollToVisit() {
             loading="lazy"
           />
         </section>
-        <section class="h-30"></section>
       </div>
     </div>
   </template>

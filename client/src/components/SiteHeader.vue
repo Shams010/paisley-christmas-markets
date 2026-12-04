@@ -39,13 +39,13 @@ async function logOut() {
       </button>
 
       <!-- Desktop Menu -->
-      <nav class="hidden items-center md:flex" aria-label="Main">
+      <nav class="hidden items-center lg:flex" aria-label="Main">
         <div class="flex gap-6">
           <!-- Regular nav -->
           <button
             v-for="[key, label] in mainTabs"
             :key="key"
-            class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
+            class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center capitalize"
             :class="tab === key && 'text-gold transition-all'"
             :aria-current="tab === key ? 'page' : undefined"
             @click="navigate(key)"
@@ -59,7 +59,7 @@ async function logOut() {
         <div
           v-if="isAdmin"
           class="nav-link flex flex-row text-md font-serif hover:text-amber-100 transition-all text-center"
-          :class="tab === 'admin' && 'is-active'"
+          :class="tab === 'admin' && 'text-gold transition-all'"
           @click="navigate('admin')"
         >
           <div class="ml-6 border-r-2 border-[#6d111f]"></div>
@@ -78,18 +78,18 @@ async function logOut() {
             
             <button
             class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
-            :class="tab === 'account' && 'is-active'"
+            :class="tab === 'account' && 'text-gold transition-all'"
             @click="navigate(user ? 'account' : 'login')"
             >
                 {{ user ? 'My Account' : 'Log In' }}
             </button>
-            <!-- Log out -->
+            <!-- Log Out -->
             <button
             v-if="user"
             class="nav-link text-md font-serif hover:text-amber-100 transition-all text-center"
             @click="logOut()"
             >
-                Log out
+                Log Out
             </button>
           </div>
         </div>
@@ -97,7 +97,7 @@ async function logOut() {
 
       <!-- Mobile Menu Button -->
       <button
-        class="rounded p-2 hover:bg-white/10 md:hidden"
+        class="rounded p-2 hover:bg-white/10 lg:hidden"
         :aria-expanded="menuOpen"
         aria-controls="mobile-menu"
         aria-label="Menu"
@@ -112,21 +112,28 @@ async function logOut() {
     </div>
 
     <!-- Mobile Menu -->
-    <nav v-if="menuOpen" id="mobile-menu" class="space-y-1 border-t border-white/20 px-4 py-3 md:hidden transition-all" aria-label="Main">
+    <nav v-if="menuOpen" id="mobile-menu" class="flex flex-col space-y-1 border-t border-white/20 px-4 py-3 md:hidden transition-all" aria-label="Main">
       <button
         v-for="[key, label] in mainTabs"
         :key="key"
-        class="nav-link block w-full text-left"
-        :class="tab === key && 'is-active'"
+        class="nav-link text-md font-serif hover:text-amber-100 transition-all text-left capitalize"
+            :class="tab === key && 'text-gold transition-all'"
         @click="navigate(key)"
       >
         {{ label }}
       </button>
-      <button v-if="isAdmin" class="nav-link block w-full text-left" @click="navigate('admin')">Admin</button>
-      <button class="nav-link block w-full text-left font-medium" @click="navigate('account')">
+      <button v-if="isAdmin"
+      :class="tab === 'admin' && 'text-gold transition-all'"
+      :aria-current="tab === 'admin' ? 'page' : undefined"
+      class="nav-link text-md font-serif hover:text-amber-100 transition-all text-left capitalize" @click="navigate('admin')">Admin</button>
+      <button
+        class="nav-link text-md font-serif hover:text-amber-100 transition-all text-left capitalize"
+        :class="tab === 'account' && 'text-gold transition-all'"
+        @click="navigate(user ? 'account' : 'login')"
+      >
         {{ user ? 'My account' : 'Log in' }}
       </button>
-      <button v-if="user" class="nav-link block w-full text-left" @click="logOut()">Log out</button>
+      <button v-if="user" class="nav-link text-md font-serif hover:text-amber-100 transition-all text-left capitalize" @click="logOut()">Log out</button>
     </nav>
   </header>
 </template>
