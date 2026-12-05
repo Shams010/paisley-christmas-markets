@@ -85,8 +85,8 @@ const selectedCategory = computed(
             tabindex="-1"
             class="absolute -translate-x-1/2 -translate-y-1/2 rounded-sm px-3 py-5 md:px-5 md:py-8 text-xs"
             :class="[
-              s.trader ? 'cursor-pointer bg-gold font-medium hover:bg-wine hover:text-white' : 'border border-[#9a9283] bg-cream',
-              selected?.stall_id === s.stall_id && 'bg-wine text-white ring-2 ring-wine',
+              s.trader ? 'cursor-pointer bg-gold font-medium hover:bg-gold-light hover:text-amber-800 transition-all' : 'border border-[#9a9283] bg-cream',
+              selected?.stall_id === s.stall_id && 'bg-wine text-white hover:text-white ring-2 ring-wine hover:bg-wine',
             ]"
             :style="{ left: s.map_x + '%', top: s.map_y + '%' }"
             :title="s.trader ? s.trader.business_name : 'Free'"
