@@ -1,127 +1,117 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { api } from '@/lib/api'
-import { market, run, fmtDay } from '@/lib/site'
+import { market, isPaisley, run, go, goToSection, fmtDay } from '@/lib/site'
+import { planStalls, stallNumber } from '@/lib/stalls'
+import StallPlan from '@/components/StallPlan.vue'
 
 const day = ref('')
-const stallMap = ref(null)   // the API's answer for a particular day
-const loading = ref(false)
+const stallMap = ref(null)
 const selected = ref(null)
 
-// Fetches the map for the chosen day
 async function loadStallMap() {
-  if (!day.value) return
-  loading.value = true
   selected.value = null
-  stallMap.value = (await run('GET /stall-map', () => api.getStallMap(day.value))) ?? null
-  loading.value = false
+  stallMap.value = (await run('GET /stall-map', () => api.getStallMap(day.value || undefined))) ?? null
+  if (stallMap.value && !day.value) day.value = stallMap.value.date
 }
 
-watch(day, loadStallMap)
+watch(day, (d, old) => {
+  if (old) loadStallMap()
+})
+loadStallMap()
 
-// Start on today if it's a market day, otherwise the first market day.
-watch(
-  market,
-  (m) => {
-    if (!m || day.value) return
-    const today = new Date().toISOString().slice(0, 10)
-    day.value = m.market_days.some((d) => d.date === today) ? today : (m.market_days[0]?.date ?? '')
-  },
-  { immediate: true },
+const traders = computed(() =>
+  isPaisley.value ? planStalls(stallMap.value?.stalls).filter((s) => s.trader) : (stallMap.value?.stalls ?? []).filter((s) => s.trader),
 )
 
-// The stalls, sorted by code (A1, A2, B1…) for the list below the map.
-const sortedStalls = computed(() =>
-  [...(stallMap.value?.stalls ?? [])].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })),
-)
+const categoryLabel = (code) => market.value?.categories.find((c) => c.code === code)?.label ?? ''
 
-// Totals for the line above the map
-const takenCount = computed(() => sortedStalls.value.filter((s) => s.trader).length)
+const byCategory = computed(() => {
+  const counts = {}
+  for (const s of traders.value) counts[s.trader.category] = (counts[s.trader.category] ?? 0) + 1
+  return Object.entries(counts).map(([code, n]) => [categoryLabel(code), n])
+})
 
-const selectedCategory = computed(
-  () => market.value?.categories.find((c) => c.code === selected.value?.trader?.category)?.label ?? '',
-)
+const details = ref({})
+
+async function pick(s) {
+  selected.value = selected.value?.stall_id === s.stall_id ? null : s
+  const id = selected.value?.trader?.id
+  if (id && !details.value[id]) {
+    const d = await run(`GET /traders/${id}`, () => api.getTrader(id))
+    if (d) details.value = { ...details.value, [id]: d }
+  }
+}
 </script>
 
 <template>
   <section class="mx-auto max-w-6xl px-4 py-10">
-    <h1 class="text-4xl">Stall Map</h1>
-    <p class="mt-2 text-muted">Pick a day to see who's trading where.</p>
+    <h1 class="text-4xl">Stall map</h1>
+    <p class="mt-2 text-muted">{{ isPaisley ? "Find your way around County Square. Tap a stall to see who is trading there." : "Who is trading where at the event." }}</p>
 
-    <!-- DAY PICKER -->
-    <div class="mt-6 flex gap-2 overflow-x-auto border-b-2 border-line" role="group" aria-label="Market day">
-      <button
-        v-for="d in market?.market_days"
-        :key="d.id"
-        class="tag px-3 py-1 text-sm border-b-2 shrink-0"
-        :class="day === d.date ? 'border-wine text-wine' : 'border-transparent text-muted hover:text-ink'"
-        :aria-pressed="day === d.date"
-        @click="day = d.date"
-      >
-        {{ fmtDay(d.date) }}
-      </button>
+    <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+      <label for="map-day" class="font-medium">Showing</label>
+      <select id="map-day" v-model="day" class="block w-full rounded-md border border-line bg-cream px-3 py-2 text-sm text-ink max-w-48">
+        <option v-for="d in market?.market_days" :key="d.id" :value="d.date">{{ fmtDay(d.date) }}</option>
+      </select>
     </div>
 
-    <!-- SUMMARY AND LEGEND -->
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm">
-      <p v-if="stallMap" class="text-muted">{{ takenCount }} of {{ sortedStalls.length }} stalls taken on {{ fmtDay(day) }}</p>
-      <div class="flex gap-4">
-        <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-gold"></span> Taken</span>
-        <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm border border-line bg-cream"></span> Free</span>
+    <p v-if="!isPaisley" class="mt-6 rounded-lg border border-line bg-cream p-6 text-muted">
+      A stall plan has not been added for this event yet. It has {{ stallMap?.stalls.length ?? 0 }} pitches, and traders will be listed below once they are given one.
+    </p>
+
+    <div v-else class="mt-4 grid gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <StallPlan v-if="stallMap" :stalls="stallMap.stalls" :selected="selected?.stall_id" @select="pick" />
+        <p v-else class="text-muted">Loading the map…</p>
       </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-lg border border-line bg-cream p-6">
+          <template v-if="selected">
+            <p class="text-xs font-medium uppercase tracking-widest text-pine">Stall {{ stallNumber(selected.code) }} · {{ selected.stall_type_label }}</p>
+            <template v-if="selected.trader">
+              <p class="mt-2 font-serif text-2xl">{{ selected.trader.business_name }}</p>
+              <span class="inline-block rounded px-2 py-0.5 text-xs text-pine mt-2 bg-parchment">{{ categoryLabel(selected.trader.category) }}</span>
+              <p v-if="details[selected.trader.id]" class="mt-3 text-sm text-muted">{{ details[selected.trader.id].description }}</p>
+              <button class="mt-3 text-sm font-medium text-pine hover:text-wine hover:underline" @click="go('traders')">See all traders →</button>
+            </template>
+            <p v-else class="mt-2 text-muted">Nobody is trading here on {{ fmtDay(day) }}.</p>
+          </template>
+          <template v-else>
+            <p class="text-xs font-medium uppercase tracking-widest text-pine">{{ fmtDay(day) }} at a glance</p>
+            <p class="mt-2 font-serif text-3xl">{{ traders.length }} <span class="text-lg">traders</span></p>
+            <ul class="mt-3 space-y-1 text-sm">
+              <li v-for="[label, n] in byCategory" :key="label" class="flex justify-between border-b border-line py-1">
+                <span>{{ label }}</span><span class="text-muted">{{ n }}</span>
+              </li>
+            </ul>
+            <p class="mt-3 text-sm text-muted">Highlighted stalls are taken. Choose one to see who is there.</p>
+          </template>
+        </div>
+
+        <div class="rounded-lg border border-line bg-cream p-6">
+          <h2 class="text-xl">Good to know</h2>
+          <ul class="mt-2 space-y-1 text-sm text-muted">
+            <li>Toilets and first aid are beside the stage.</li>
+            <li>Food vans are along County Place, at the bottom of the square.</li>
+            <li>Paisley Gilmour Street station is right next to the market.</li>
+          </ul>
+          <button class="text-sm font-medium text-pine hover:text-wine hover:underline mt-2 px-0" @click="goToSection('home', 'getting-here')">How to get here →</button>
+        </div>
+      </aside>
     </div>
 
-    <!-- STALL MAP -->
-    <p v-if="loading" class="mt-6 text-muted">Loading the map…</p>
-    <template v-else-if="stallMap">
-      <div class="mt-4 overflow-x-auto">
-        <div class="relative aspect-[16/9] min-w-[640px] rounded border border-[#9a9283] bg-line" aria-hidden="true">
-          <!-- Each stall is placed by percentage. -translate-x/y-1/2 centres
-               the box on its point rather than hanging off it. -->
-          <component
-            :is="s.trader ? 'button' : 'span'"
-            v-for="s in stallMap.stalls"
-            :key="s.stall_id"
-            tabindex="-1"
-            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-sm px-3 py-5 md:px-5 md:py-8 text-xs"
-            :class="[
-              s.trader ? 'cursor-pointer bg-gold font-medium hover:bg-gold-light hover:text-amber-800 transition-all' : 'border border-[#9a9283] bg-cream',
-              selected?.stall_id === s.stall_id && 'bg-wine text-white hover:text-white ring-2 ring-wine hover:bg-wine',
-            ]"
-            :style="{ left: s.map_x + '%', top: s.map_y + '%' }"
-            :title="s.trader ? s.trader.business_name : 'Free'"
-            @click="s.trader && (selected = s)"
-          >
-            {{ s.code }}
-          </component>
-        </div>
-      </div>
-      <p class="mt-2 text-xs text-muted">Plan not to scale. Click a taken stall to see who's there.</p>
-
-      <!-- SELECTED STALL: details of the stall clicked on the plan -->
-      <div v-if="selected" class="card bg-cream mt-4 p-2 rounded-lg border border-line flex items-start justify-between gap-4">
-        <div>
-          
-          <p class="mt-1 font-serif text-xl">{{ selected.trader.business_name }}</p>
-          <div class="flex flex-row justify-between gap-6">
-            <p class="text-xs font-medium uppercase tracking-widest text-pine">Stall {{ selected.code }}</p>
-            <p class="text-xs text-muted"> {{ selected.stall_type_label }}<span v-if="selected.has_power"> · Electricity</span></p>
-          </div>
-          <p v-if="selectedCategory" class="tag mt-1">{{ selectedCategory }}</p>
-        </div>
-        <button class="btn-text" aria-label="Close" @click="selected = null">✕</button>
-      </div>
-
-      <!-- STALL LIST -->
-      <details class="mt-8">
-        <summary class="cursor-pointer font-medium underline text-ink hover:text-pine-pale max-w-3xs">List of stalls on {{ fmtDay(day) }}</summary>
-        <ul class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="s in sortedStalls" :key="s.stall_id" class="flex justify-between border-b border-line py-1">
-            <span>Stall {{ s.code }}</span>
-            <span :class="s.trader ? '' : 'text-muted'">{{ s.trader ? s.trader.business_name : 'Free' }}</span>
-          </li>
-        </ul>
-      </details>
-    </template>
+    <div class="mt-10">
+      <h2 class="text-2xl">Trading on {{ fmtDay(day) }}</h2>
+      <p v-if="!traders.length" class="mt-2 text-muted">No traders are listed for this day yet.</p>
+      <ul v-else class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <li v-for="s in traders" :key="s.stall_id" class="flex justify-between border-b border-line py-1">
+          <button class="text-left hover:text-wine" @click="pick(s)">{{ s.trader.business_name }}</button>
+          <span class="text-muted">Stall {{ stallNumber(s.code) }}</span>
+        </li>
+      </ul>
+      <button class="text-sm font-medium text-pine hover:text-wine hover:underline mt-4 px-0" @click="go('traders')">See everyone at the market →</button>
+    </div>
   </section>
 </template>

@@ -1,7 +1,8 @@
 <script setup>
+import { stallNumber } from '@/lib/stalls'
 import { ref, onMounted, watch } from 'vue'
 import { api } from '@/lib/api'
-import { user, go, run, fmtDay, returnTo, signOut } from '@/lib/site'
+import { user, isAdmin, go, run, fmtDay, returnTo, signOut } from '@/lib/site'
 import { editApplication, submittedNotice } from '@/lib/applyForm'
 import { statusInfo } from '@/lib/status'
 
@@ -108,7 +109,12 @@ async function deleteAccount() {
     
 
     <!-- APPLICATION -->
-    <div class="mb-4">
+    <div v-if="isAdmin" class="mb-4 text-muted">
+      <h2 class="text-2xl text-ink">Organiser account</h2>
+      <p class="mt-2">This account manages the market. Stall applications are made from trader accounts.</p>
+      <button class="mt-2 text-sm font-medium text-pine hover:text-wine hover:underline" @click="go('admin')">Go to the admin dashboard →</button>
+    </div>
+    <div v-else class="mb-4">
       <h2 class="text-2xl">Your application</h2>
 
       <!-- No applications yet -->
@@ -135,7 +141,7 @@ async function deleteAccount() {
         <div v-if="a.allocations?.length" class="mt-3">
           <p class="text-sm font-medium">Your stalls</p>
           <ul class="mt-1 space-y-1 text-sm">
-            <li v-for="(s, i) in a.allocations" :key="i">{{ fmtDay(s.date) }}: stall {{ s.stall }}</li>
+            <li v-for="(s, i) in a.allocations" :key="i">{{ fmtDay(s.date) }}: stall {{ stallNumber(s.stall) }}</li>
           </ul>
         </div>
 
@@ -147,7 +153,7 @@ async function deleteAccount() {
           <button v-if="['submitted', 'under_review', 'changes_requested'].includes(a.status)" class="text-muted hover:text-pine left-4 top-4 flex items-center gap-1" @click="withdraw(a.id)">
             Withdraw
           </button>
-          <button v-if="a.status === 'withdrawn'" class="text-muted hover:text-pine left-4 top-4 flex items-center gap-1" @click="go('apply')">Apply again</button>
+          <button v-if="['withdrawn', 'rejected'].includes(a.status) && !myApps.some((x) => !['withdrawn', 'rejected'].includes(x.status))" class="text-muted hover:text-pine left-4 top-4 flex items-center gap-1" @click="go('apply')">Apply again</button>
         </div>
       </article>
     </div>

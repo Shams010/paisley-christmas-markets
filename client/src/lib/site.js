@@ -12,14 +12,19 @@ export const announcements = ref([])    // News items
 export const user = ref(null)           // User or null
 export const isAdmin = ref(false)
 export const log = ref('Ready.')        // Default log
+export const isPaisley = computed(() => market.value?.slug === 'paisley')
 
 
 // Tab list; id, Name
 export const tabs = [
   ['home', 'Home'],
-  ['traders', 'Traders'],
+  ['traders', "What's on"],
+  ['food', 'Food & drink'],
+  ['events', 'Events'],
   ['map', 'Stall map'],
-  ['apply', 'Apply'],
+  ['faq', 'FAQ'],
+  ['accessibility', 'Accessibility guide'],
+  ['apply', 'Apply for a stall'],
   ['contact', 'Contact'],
   ['account', 'My account'],
   ['admin', 'Admin'],
@@ -41,6 +46,10 @@ export function go(key) {
   } else {
     console.warn(`No page called "${key}" yet`)
   }
+}
+
+export function goToSection(key, id) {
+  router.push({ name: key, hash: '#' + id })
 }
 
 export const returnTo = ref('home')

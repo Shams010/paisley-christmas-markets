@@ -18,12 +18,22 @@ const demoMarkets = [
         <p class="font-serif text-lg">{{ market?.name ?? 'Christmas Market' }}</p>
         <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
           <button class="btn-text p-0 hover:text-pine-pale transition-colors" @click="go('privacy')">Privacy notice</button>
+          <button class="btn-text p-0 hover:text-pine-pale transition-colors" @click="go('accessibility')">Accessibility guide</button>
           <button class="btn-text p-0 hover:text-pine-pale transition-colors" @click="go('contact')">Contact us</button>
           <!-- Only shown if statistics are set up for this copy of the site -->
           <button v-if="analytics.configured" class="btn-text p-0 hover:text-pine-pale transition-colors" @click="toggleStats">
             {{ statsOff ? 'Turn statistics on' : 'Opt out of statistics' }}
           </button>
         </nav>
+        <div class="flex gap-2" aria-label="Social media">
+          <span
+            v-for="name in ['Facebook', 'Instagram', 'TikTok']"
+            :key="name"
+            class="rounded-full border border-line px-3 py-1 text-xs text-pine"
+          >
+            {{ name }}
+          </span>
+        </div>
       </div>
 
       <!-- RIGHTSIDE -->

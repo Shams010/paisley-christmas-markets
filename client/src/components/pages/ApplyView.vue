@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import router from '@/router'
 import { api } from '@/lib/api'
 import { analytics } from '@/lib/analytics'
-import { market, user, go, run, fmtDay, returnTo } from '@/lib/site'
+import { market, user, isAdmin, go, run, fmtDay, returnTo } from '@/lib/site'
 import { form, formErrors, editingId, submittedNotice, resetForm } from '@/lib/applyForm'
 
 
@@ -21,8 +21,8 @@ async function checkExisting() {
 
   // Get applications
   const apps = (await run('GET /applications/me', () => api.getMyApplications())) ?? []
-  // .find returns the first application that isn't withdrawn, or undefined
-  existing.value = apps.find((a) => a.status !== 'withdrawn') ?? null
+  // .find returns the first application that isn't withdrawn or rejected, or undefined
+  existing.value = apps.find((a) => !['withdrawn', 'rejected'].includes(a.status)) ?? null
 }
 
 onMounted(checkExisting)    // when the page opens
@@ -90,8 +90,6 @@ function checkStep(n) {
   }
   if (n === 3) {
     if (!f.insurance_expiry) e.insurance_expiry = 'Enter your insurance expiry date.'
-    if (isFood.value && !f.food_registration) e.food_registration = 'Upload your food business registration.'
-    if (f.uses_lpg && !f.gas_safety_certificate) e.gas_safety_certificate = 'Upload your gas safety certificate.'
   }
   if (n === 4) {
     const len = f.description.trim().length
@@ -183,6 +181,17 @@ async function upload(field, event) {
 const submitting = ref(false)
 const generalError = ref('')
 
+const demoFile = () => new File(['%PDF-1.4\n% Demo placeholder. Not a real document.\n'], 'demo-placeholder.pdf', { type: 'application/pdf' })
+
+async function attachDemoDocuments() {
+  if (isFood.value && !form.value.food_registration) {
+    form.value.food_registration = (await run('Upload demo food_registration', () => api.uploadDocument(demoFile()))) ?? ''
+  }
+  if (form.value.uses_lpg && !form.value.gas_safety_certificate) {
+    form.value.gas_safety_certificate = (await run('Upload demo gas_safety_certificate', () => api.uploadDocument(demoFile()))) ?? ''
+  }
+}
+
 // Submits application
 async function submit() {
   
@@ -198,6 +207,7 @@ async function submit() {
   submitting.value = true
   generalError.value = ''
   const id = editingId.value
+  await attachDemoDocuments()
 
   // Update existing application or send a new one
   const ok = id
@@ -247,10 +257,14 @@ const inputClass = (field) => ['field', formErrors.value?.[field] && 'border-red
 
     <!-- NOT LOGGED IN -->
     <div v-if="!user" class="card mt-6 text-muted">
-      <p>Log in or create an account to apply. Your account lets you track your application and update your details.</p>
+      <p>Log in with one of the demo trader accounts to try the application form. New registrations are switched off on this demo site.</p>
       <button class="rounded-lg mt-8 bg-wine w-full p-2 text-white font-bold hover:bg-rose-800 hover:text-rose-100 transition-colors" @click="goLogin">Log in</button>
     </div>
     
+    <div v-else-if="isAdmin" class="mt-6 text-muted">
+      <p>Organiser accounts can't apply for stalls. Log out and use one of the demo trader accounts to try the application form.</p>
+    </div>
+
     <!-- ALREADY APPLIED -->
     <div v-else-if="existing" class="card mt-6">
     <p>
@@ -420,6 +434,7 @@ const inputClass = (field) => ['field', formErrors.value?.[field] && 'border-red
           <div>
             <label for="f-food_registration" class="block text-sm font-medium">Food business registration</label>
             <p class="text-xs text-muted">A copy of your registration with your local council. PDF, JPG or PNG, up to 5 MB.</p>
+            <p class="mt-1 rounded bg-gold-light/40 px-2 py-1 text-xs text-ink">Optional in this demo. If you skip it, a placeholder file is attached so you can try the rest of the form. On the live site this upload is required.</p>
             <!-- file: classes style the browser's "Choose file" button -->
             <input
               id="f-food_registration"
@@ -441,6 +456,7 @@ const inputClass = (field) => ['field', formErrors.value?.[field] && 'border-red
           <div v-if="form.uses_lpg">
             <label for="f-gas_safety_certificate" class="block text-sm font-medium">Gas safety certificate</label>
             <p class="text-xs text-muted">PDF, JPG or PNG, up to 5 MB.</p>
+            <p class="mt-1 rounded bg-gold-light/40 px-2 py-1 text-xs text-ink">Optional in this demo. If you skip it, a placeholder file is attached so you can try the rest of the form. On the live site this upload is required.</p>
             <input
               id="f-gas_safety_certificate"
               type="file"
@@ -521,7 +537,7 @@ const inputClass = (field) => ['field', formErrors.value?.[field] && 'border-red
           <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-muted">Insurance until</dt><dd>{{ form.insurance_expiry ? fmtDay(form.insurance_expiry) : 'Not given' }}</dd>
             <template v-if="isFood">
-              <dt class="text-muted">Food registration</dt><dd>{{ form.food_registration ? 'Uploaded' : 'Missing' }}</dd>
+              <dt class="text-muted">Food registration</dt><dd>{{ form.food_registration ? 'Uploaded' : 'Demo placeholder will be attached' }}</dd>
             </template>
             <dt class="text-muted">Logo</dt><dd>{{ form.logo ? 'Uploaded' : 'None' }}</dd>
           </dl>

@@ -1,4 +1,4 @@
-// Adds admin@demo.example and trader1..8@demo.example to Paisley, covering every status, all using DEMO_PASSWORD.
+// Adds admin@demo.example and trader1..20@demo.example to Paisley, covering every status, all using DEMO_PASSWORD.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { config } from '../src/config.js';
 import { serviceClient } from '../src/supabase.js';
@@ -35,6 +35,8 @@ const base = {
   insurance_expiry: '2027-06-30', is_over_18: true, accept_privacy_policy: true, marketing_opt_in: false,
 };
 const weekend2 = ['2026-12-05', '2026-12-06'];
+const allDays = ['2026-11-28', '2026-11-29', '2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20'];
+const lateDays = ['2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20'];
 
 const traders = [
   { name: 'Gleniffer Candle Co.', contact: 'Aisha Rahman', category: 'crafts_gifts', stall_type: 'gazebo_3x3', days: weekend2, outcome: 'approved', stall: 'C1',
@@ -53,6 +55,30 @@ const traders = [
     description: 'Butter fudge and tablet in twelve flavours, cut and boxed at the stall.' },
   { name: 'Oakshaw Woodturning', contact: 'Callum Reid', category: 'crafts_gifts', stall_type: 'gazebo_3x3', days: ['2026-11-28'], outcome: 'rejected', note: 'The crafts and gifts category is full for the opening weekend.',
     description: 'Turned bowls, pens and chopping boards made from locally felled hardwood.' },
+  { name: 'Gilmour Street Gingerbread', contact: 'Fiona Kerr', category: 'food_drink', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A1',
+    description: 'Iced gingerbread houses, stars and Paisley-pattern biscuits, decorated to order at the stall.' },
+  { name: 'Sma Shot Soap Co.', contact: 'Hannah Lindsay', category: 'crafts_gifts', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A2',
+    description: 'Cold-process soaps and bath bombs with winter spice, pine and heather scents.' },
+  { name: 'Hawkhead Leather Goods', contact: 'Ross McKenzie', category: 'clothing_accessories', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A5',
+    description: 'Hand-stitched wallets, belts and key fobs, with free initials while you wait.' },
+  { name: 'Ferguslie Ceramics', contact: 'Sofia Bianchi', category: 'crafts_gifts', stall_type: 'wooden_chalet', days: lateDays, outcome: 'approved', stall: 'A6',
+    description: 'Wheel-thrown mugs, bowls and tree ornaments glazed in deep winter colours.' },
+  { name: 'Mill Lade Tartan', contact: 'Graham Boyd', category: 'clothing_accessories', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A7',
+    description: 'Tartan scarves, ties and blankets woven in Scotland, plus small Paisley-pattern gifts.' },
+  { name: 'Wee Star Wreaths', contact: 'Louise Hamilton', category: 'decorations', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A8',
+    description: 'Fresh door wreaths and table centrepieces made from local foliage, dried oranges and cinnamon.' },
+  { name: 'Barshaw Honey', contact: 'Iain Paterson', category: 'food_drink', stall_type: 'wooden_chalet', days: allDays, outcome: 'approved', stall: 'A9',
+    description: 'Raw honey and beeswax candles from hives in and around Paisley\'s parks.' },
+  { name: 'Kelburne Toy Box', contact: 'Amira Hassan', category: 'other', stall_type: 'wooden_chalet', days: weekend2, outcome: 'approved', stall: 'A10',
+    description: 'Wooden toys, puzzles and stocking fillers made by a family workshop in Renfrewshire.' },
+  { name: 'Saucel Hill Coffee', contact: 'Jamie Wilson', category: 'food_drink', stall_type: 'food_van', days: allDays, outcome: 'approved', stall: 'D2',
+    description: 'Speciality coffee, spiced lattes and mulled apple juice from a vintage van.' },
+  { name: 'Causeyside Crepes', contact: 'Chloe Martin', category: 'food_drink', stall_type: 'food_van', days: allDays, outcome: 'approved', stall: 'D3', lpg: true,
+    description: 'Sweet and savoury crepes made to order, from Nutella and banana to cheese and haggis.' },
+  { name: 'Brediland Bakehouse', contact: 'Nadia Qureshi', category: 'food_drink', stall_type: 'gazebo_3x3', days: allDays, outcome: 'approved', stall: 'C2',
+    description: 'Stollen, mince pies and sourdough loaves baked overnight in Paisley.' },
+  { name: 'Thistle & Pine Decorations', contact: 'Euan Stewart', category: 'decorations', stall_type: 'gazebo_3x3', days: lateDays, outcome: 'approved', stall: 'C3',
+    description: 'Hand-cut paper stars, felt garlands and reclaimed-wood tree toppers.' },
 ] as const;
 
 const admin = await login('admin@demo.example', { role: 'admin', market_id: market.id });
@@ -108,4 +134,4 @@ for (const [index, t] of traders.entries()) {
   console.log(`ok     ${email}  ${t.name}  ->  ${t.outcome}`);
 }
 
-console.log('\nDemo logins (all use DEMO_PASSWORD): admin@demo.example, trader1@demo.example ... trader8@demo.example');
+console.log('\nDemo logins (all use DEMO_PASSWORD): admin@demo.example, trader1@demo.example ... trader20@demo.example');

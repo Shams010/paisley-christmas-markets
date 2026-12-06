@@ -1,14 +1,18 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { api } from '@/lib/api'
-import { market, isAdmin, go, run, fmtDay, loadPublic } from '@/lib/site'
+import { market, isAdmin, isPaisley, go, run, fmtDay, loadPublic } from '@/lib/site'
 import { statusInfo } from '@/lib/status'
+import { onPlan, stallNumber, byStall } from '@/lib/stalls'
+import StallPlan from '@/components/StallPlan.vue'
 
 // ----[ Tabs ]-------------------------------------------------------------
 
 const adminTab = ref('applications')
 const adminTabs = [
   ['applications', 'Applications'],
+  ['map', 'Stall map'],
+  ['stats', 'Statistics'],
   ['enquiries', 'Enquiries'],
   ['news', 'Announcements'],
   ['settings', 'Market settings'],
@@ -25,6 +29,11 @@ const statCards = computed(() =>
 )
 
 const refine = (key) => key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
+
+const pct = (n, max) => (max ? Math.round((n / max) * 100) : 0) + '%'
+const maxStatus = computed(() => Math.max(1, ...Object.values(stats.value?.by_status ?? {})))
+const maxCategory = computed(() => Math.max(1, ...(stats.value?.by_category ?? []).map((c) => c.total)))
+const stallsPerDay = (d) => (isPaisley.value ? 25 : d.stalls_total)
 
 async function loadStats() {
   stats.value = (await run('GET /admin/stats', () => api.admin.getStats())) ?? null
@@ -92,7 +101,7 @@ const unallocatedDays = computed(() =>
 // Gets free stalls on the chosen day
 async function loadFreeStalls() {
   const map = await api.getStallMap(allocDay.value)
-  freeStalls.value = map.stalls.filter((s) => !s.trader)
+  freeStalls.value = map.stalls.filter((s) => !s.trader && onPlan(s.code)).sort(byStall)
   allocStall.value = freeStalls.value[0]?.stall_id ?? ''
 }
 
@@ -111,6 +120,74 @@ async function unallocate(allocationId) {
   if (await run(`DELETE /admin/allocations/${allocationId}`, () => api.admin.removeAllocation(allocationId))) {
     await openApplication(detail.value.id)
   }
+}
+
+// ----[ Stall map ]-------------------------------------------------------------------
+
+const mapDay = ref('')
+const mapData = ref(null)
+const approved = ref([])
+const mapPick = ref(null)
+const mapApp = ref('')
+
+async function loadAdminMap() {
+  mapData.value = (await run('GET /stall-map', () => api.getStallMap(mapDay.value || undefined))) ?? null
+  if (mapData.value && !mapDay.value) mapDay.value = mapData.value.date
+  approved.value = (await run('GET /admin/applications', () => api.admin.getApplications({ status: 'approved' }))) ?? []
+}
+
+watch(mapDay, (d, old) => {
+  mapPick.value = null
+  if (old) loadAdminMap()
+})
+
+const mapStalls = computed(() =>
+  (mapData.value?.stalls ?? []).map((s) => {
+    const app = approved.value.find((a) => a.allocations.some((al) => al.stall_id === s.stall_id && al.date === mapDay.value))
+    const allocation = app?.allocations.find((al) => al.stall_id === s.stall_id && al.date === mapDay.value)
+    return { ...s, trader: app ? { business_name: app.business_name } : null, app, allocation }
+  }),
+)
+
+const picked = computed(() => mapStalls.value.find((s) => s.stall_id === mapPick.value) ?? null)
+
+const takenCount = computed(() => mapStalls.value.filter((s) => onPlan(s.code) && s.trader).length)
+
+const waiting = computed(() =>
+  approved.value.filter(
+    (a) =>
+      a.market_days.includes(mapDay.value) &&
+      !a.allocations.some((al) => al.date === mapDay.value) &&
+      a.stall_type === picked.value?.stall_type,
+  ),
+)
+
+function pickStall(s) {
+  mapPick.value = mapPick.value === s.stall_id ? null : s.stall_id
+  mapApp.value = waiting.value[0]?.id ?? ''
+}
+
+async function allocateFromMap() {
+  const s = picked.value
+  if (!s || !mapApp.value) return
+  if (await run('POST /admin/allocations', () => api.admin.allocateStall(Number(mapApp.value), s.stall_id, s.market_day_id))) {
+    await loadAdminMap()
+    await loadStats()
+  }
+}
+
+async function removeFromMap() {
+  const al = picked.value?.allocation
+  if (!al) return
+  if (await run(`DELETE /admin/allocations/${al.id}`, () => api.admin.removeAllocation(al.id))) {
+    await loadAdminMap()
+    await loadStats()
+  }
+}
+
+async function openFromMap(id) {
+  adminTab.value = 'applications'
+  await openApplication(id)
 }
 
 // ----[ Enquiries ]-------------------------------------------------------------------
@@ -191,6 +268,8 @@ async function loadAudit() {
 // Load each tab's data when it's opened
 watch(adminTab, (key) => {
   if (key === 'applications') loadQueue()
+  if (key === 'map') loadAdminMap()
+  if (key === 'stats') loadStats()
   if (key === 'enquiries') loadEnquiries()
   if (key === 'news') loadAdminNews()
   if (key === 'audit') loadAudit()
@@ -235,6 +314,107 @@ onMounted(() => {
         {{ label }}
       </button>
     </nav>
+
+    <div v-if="adminTab === 'stats' && stats" class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-lg border border-line bg-cream p-6">
+        <h2 class="text-xl">Applications by status</h2>
+        <div v-for="(n, key) in stats.by_status" :key="key" class="mt-3 text-sm">
+          <div class="flex justify-between"><span>{{ statusInfo[key]?.label ?? key }}</span><span class="text-muted">{{ n }}</span></div>
+          <div class="mt-1 h-2 rounded bg-parchment"><div class="h-2 rounded bg-wine" :style="{ width: pct(n, maxStatus) }"></div></div>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-line bg-cream p-6">
+        <h2 class="text-xl">Applications by category</h2>
+        <div v-for="c in stats.by_category" :key="c.category" class="mt-3 text-sm">
+          <div class="flex justify-between"><span>{{ c.label }}</span><span class="text-muted">{{ c.approved }} approved of {{ c.total }}</span></div>
+          <div class="relative mt-1 h-2 rounded bg-parchment">
+            <div class="absolute h-2 rounded bg-gold-light" :style="{ width: pct(c.total, maxCategory) }"></div>
+            <div class="absolute h-2 rounded bg-pine" :style="{ width: pct(c.approved, maxCategory) }"></div>
+          </div>
+        </div>
+        <p class="mt-4 flex gap-4 text-xs text-muted">
+          <span class="flex items-center gap-1"><span class="h-2 w-3 rounded bg-pine"></span> Approved</span>
+          <span class="flex items-center gap-1"><span class="h-2 w-3 rounded bg-gold-light"></span> All applications</span>
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-line bg-cream p-6">
+        <h2 class="text-xl">Stalls allocated per day</h2>
+        <div v-for="d in stats.by_day" :key="d.date" class="mt-3 text-sm">
+          <div class="flex justify-between">
+            <span>{{ fmtDay(d.date) }}</span>
+            <span class="text-muted">{{ d.stalls_allocated }} of {{ stallsPerDay(d) }} · {{ d.applications }} applied</span>
+          </div>
+          <div class="mt-1 h-2 rounded bg-parchment"><div class="h-2 rounded bg-gold" :style="{ width: pct(d.stalls_allocated, stallsPerDay(d)) }"></div></div>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-line bg-cream p-6">
+        <h2 class="text-xl">Site planning</h2>
+        <div class="mt-4 grid grid-cols-2 gap-4">
+          <div>
+            <p class="font-serif text-4xl">{{ stats.power?.needs_power ?? 0 }}</p>
+            <p class="text-sm text-muted">traders need electricity</p>
+          </div>
+          <div>
+            <p class="font-serif text-4xl">{{ stats.power?.uses_lpg ?? 0 }}</p>
+            <p class="text-sm text-muted">traders use bottled gas (LPG)</p>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-muted">These numbers come from the applications themselves, not from visitor tracking.</p>
+      </div>
+    </div>
+
+    <div v-if="adminTab === 'map'" class="grid gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <select v-model="mapDay" class="block w-full rounded-md border border-line bg-cream px-3 py-2 text-sm text-ink max-w-48" aria-label="Market day">
+            <option v-for="d in market?.market_days" :key="d.id" :value="d.date">{{ fmtDay(d.date) }}</option>
+          </select>
+          <p v-if="isPaisley" class="text-muted">{{ takenCount }} of 25 stalls taken</p>
+          <div class="flex gap-4">
+            <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-gold"></span> Taken</span>
+            <span class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-emerald-500/50"></span> Free</span>
+          </div>
+        </div>
+        <div class="mt-4">
+          <StallPlan v-if="mapData && isPaisley" admin :stalls="mapStalls" :selected="mapPick" @select="pickStall" />
+          <p v-else-if="mapData" class="rounded-lg border border-line bg-cream p-6 text-muted">No stall plan has been added for this market yet. Allocate stalls from the Applications tab.</p>
+          <p v-else class="text-muted">Loading the map…</p>
+        </div>
+      </div>
+
+      <aside class="rounded-lg border border-line bg-cream p-6 space-y-4 text-sm lg:sticky lg:top-24 self-start">
+        <p v-if="!picked" class="text-muted">Click a stall to see who has it, or to give it to an approved trader.</p>
+        <template v-else>
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-pine">Stall {{ stallNumber(picked.code) }} · {{ fmtDay(mapDay) }}</p>
+            <p class="mt-1 text-muted">{{ picked.stall_type_label }}<span v-if="picked.has_power"> · Electricity</span></p>
+          </div>
+
+          <div v-if="picked.app" class="space-y-3">
+            <p class="font-serif text-2xl">{{ picked.app.business_name }}</p>
+            <p class="text-muted">{{ picked.app.category_label }} · {{ picked.app.contact_name }}</p>
+            <div class="flex gap-4">
+              <button class="text-sm font-medium text-pine hover:text-wine hover:underline px-0 underline" @click="openFromMap(picked.app.id)">Open application</button>
+              <button class="text-xs text-rose-900 underline hover:text-rose-600" @click="removeFromMap">Remove from this stall</button>
+            </div>
+          </div>
+
+          <div v-else class="space-y-3">
+            <p class="font-medium">Free on this day</p>
+            <template v-if="waiting.length">
+              <select v-model="mapApp" class="block w-full rounded-md border border-line bg-cream px-3 py-2 text-sm text-ink" aria-label="Approved trader">
+                <option v-for="a in waiting" :key="a.id" :value="a.id">{{ a.business_name }}</option>
+              </select>
+              <button class="rounded-lg bg-pine px-3 py-1.5 font-bold text-white hover:bg-pine-pale" @click="allocateFromMap">Give this stall</button>
+            </template>
+            <p v-else class="text-muted">No approved trader who asked for a {{ picked.stall_type_label.toLowerCase() }} on this day is still waiting for a stall.</p>
+          </div>
+        </template>
+      </aside>
+    </div>
 
     <!-- ===================== APPLICATIONS ===================== -->
     <!-- Two columns on large screens: list (3/5) and review panel (2/5) -->
@@ -330,7 +510,7 @@ onMounted(() => {
             <p class="font-medium">Stalls</p>
             <p v-if="!detail.allocations.length" class="text-muted">No stalls allocated yet.</p>
             <p v-for="al in detail.allocations" :key="al.id">
-              <span class="font-medium">{{ fmtDay(al.date) }}:</span> stall {{ al.stall }}
+              <span class="font-medium">{{ fmtDay(al.date) }}:</span> stall {{ stallNumber(al.stall) }}
               <button class="ml-2 text-xs text-rose-900 hover:text-rose-600 underline transition-colors" @click="unallocate(al.id)">Remove</button>
             </p>
             <div v-if="unallocatedDays.length" class="flex flex-wrap gap-2">
@@ -338,7 +518,7 @@ onMounted(() => {
                 <option v-for="d in unallocatedDays" :key="d" :value="d">{{ fmtDay(d) }}</option>
               </select>
               <select v-model="allocStall" class="field max-w-40 bg-parchment p-0.5 pl-1.5 rounded-md" aria-label="Stall">
-                <option v-for="st in freeStalls" :key="st.stall_id" :value="st.stall_id">{{ st.code }} ({{ st.stall_type_label }})</option>
+                <option v-for="st in freeStalls" :key="st.stall_id" :value="st.stall_id">Stall {{ stallNumber(st.code) }} ({{ st.stall_type_label }})</option>
               </select>
               <button class="rounded-lg bg-pine px-2 py-1 ml-auto text-white font-bold hover:bg-pine-pale hover:text-emerald-300 transition-colors" @click="allocate">Allocate</button>
             </div>

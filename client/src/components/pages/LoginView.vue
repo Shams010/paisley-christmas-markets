@@ -14,6 +14,22 @@ const error = ref('')
 const fieldErrors = ref({}) // error per field as object
 const signedUp = ref(false)
 
+const DEMO_PASSWORD = 'PaisleyMarket'
+const demoAccounts = [
+  ['admin@demo.example', 'Organiser (admin)'],
+  ['trader4@demo.example', 'Approved, stall given'],
+  ['trader5@demo.example', 'Under review'],
+  ['trader6@demo.example', 'Under review'],
+  ['trader7@demo.example', 'Changes requested'],
+  ['trader8@demo.example', 'Rejected'],
+]
+
+function useDemo(address) {
+  switchMode('login')
+  email.value = address
+  password.value = DEMO_PASSWORD
+}
+
 
 
 // Changes button text depending on state
@@ -152,8 +168,22 @@ async function submit() {
         </button>
       </div>
 
+      <div v-if="mode === 'signup'" class="space-y-3 text-sm">
+        <p class="font-medium text-pine">New accounts are turned off for this demo</p>
+        <p>
+          Sign-up is fully built. A new trader enters an email address and a password, and the site emails them a link to
+          confirm the address before they can log in.
+        </p>
+        <p>
+          This demo uses Supabase's free email service, which only sends to the project team's own addresses, so a
+          confirmation email to anyone else would never arrive. A live site would use its own email provider instead.
+        </p>
+        <p>To try the site as a trader or as an organiser, use one of the demo accounts below.</p>
+        <button class="rounded-lg mt-4 bg-wine w-full p-2 text-white font-bold hover:bg-rose-800 hover:text-rose-100 transition-colors" @click="switchMode('login')">Back to log in</button>
+      </div>
+
       <!-- AFTER SIGN-UP -->
-      <div v-if="signedUp" role="status" class="space-y-3 text-sm">
+      <div v-else-if="signedUp" role="status" class="space-y-3 text-sm">
         <p class="font-medium text-pine">Check your email</p>
         <p>We've sent a link to <strong>{{ email }}</strong>. Click it to confirm your account, then log in here.</p>
         <button class="text-muted hover:text-pine left-4 top-4 flex items-center mx-auto gap-1"
@@ -221,5 +251,18 @@ async function submit() {
     <p class="mt-4 text-center text-xs text-muted">
       Your account lets you apply for a stall, track your application and manage your data.
     </p>
+
+    <div class="mt-8 rounded-md border border-line bg-parchment p-4 text-sm">
+      <p class="font-medium">Demo accounts</p>
+      <p class="mt-1 text-xs text-muted">Every demo account uses the password <code class="rounded bg-cream px-1 font-mono text-ink">{{ DEMO_PASSWORD }}</code>. Choose one to fill in the form.</p>
+      <ul class="mt-3 divide-y divide-line">
+        <li v-for="[address, role] in demoAccounts" :key="address">
+          <button class="flex w-full justify-between gap-4 py-1.5 text-left hover:text-wine" @click="useDemo(address)">
+            <span class="font-mono text-xs">{{ address }}</span>
+            <span class="text-xs text-muted">{{ role }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>

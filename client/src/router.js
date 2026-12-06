@@ -19,7 +19,7 @@ const routes = [
     path: '/apply',
     name: 'apply',
     component: () => import('@/components/pages/ApplyView.vue'),
-    meta: { title: 'Apply' },
+    meta: { title: 'Apply for a stall' },
   },
   {
     path: '/account',
@@ -48,10 +48,35 @@ const routes = [
     meta: { title: 'Contact' },
   },
   {
-    path: '/traders',
+    path: '/whats-on',
     name: 'traders',
     component: () => import('@/components/pages/TradersView.vue'),
-    meta: { title: 'Traders' },
+    meta: { title: "What's on" },
+  },
+  { path: '/traders', redirect: '/whats-on' },
+  {
+    path: '/food-and-drink',
+    name: 'food',
+    component: () => import('@/components/pages/FoodView.vue'),
+    meta: { title: 'Food and drink' },
+  },
+  {
+    path: '/events',
+    name: 'events',
+    component: () => import('@/components/pages/EventsView.vue'),
+    meta: { title: 'Events' },
+  },
+  {
+    path: '/faq',
+    name: 'faq',
+    component: () => import('@/components/pages/FaqView.vue'),
+    meta: { title: 'FAQ' },
+  },
+  {
+    path: '/accessibility',
+    name: 'accessibility',
+    component: () => import('@/components/pages/AccessibilityView.vue'),
+    meta: { title: 'Accessibility guide' },
   },
   {
     path: '/map',
@@ -69,7 +94,8 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes,
   // Start each new page at the top
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) =>
+    to.hash ? new Promise((done) => setTimeout(() => done({ el: to.hash, top: 80 }), 300)) : { top: 0 },
 })
 
 // After every page change, record a page view in the statistics.
