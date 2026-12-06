@@ -112,7 +112,7 @@ async function logOut() {
     </div>
 
     <!-- Mobile Menu -->
-    <nav v-if="menuOpen" id="mobile-menu" class="flex flex-col space-y-1 border-t border-white/20 px-4 py-3 md:hidden transition-all" aria-label="Main">
+    <nav v-if="menuOpen" id="mobile-menu" class="flex flex-col space-y-1 border-t border-white/20 px-4 py-3 lg:hidden transition-all" aria-label="Main">
       <button
         v-for="[key, label] in mainTabs"
         :key="key"
