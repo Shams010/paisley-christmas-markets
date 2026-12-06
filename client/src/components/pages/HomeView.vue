@@ -124,7 +124,7 @@ const visitPaisley = [
           The market draws on the town’s weaving history and the famous Paisley pattern. Most of the stalls belong to local makers, bakers and
           food producers, and the stage hosts choirs and bands from across Renfrewshire every weekend.
         </p>
-        <button class="mt-8 border border-white px-6 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-ink" @click="go('traders')">
+        <button class="mt-8 transition-all border border-white px-6 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-ink" @click="go('traders')">
           See who’s trading
         </button>
       </div>
@@ -135,22 +135,22 @@ const visitPaisley = [
         <div>
           <h2 class="text-2xl">Getting here</h2>
           <p class="mt-3 text-muted">Plan your journey to the market.</p>
-          <button class="mt-6 bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="scrollToGettingHere">Find out more</button>
+          <button class="mt-6 transition-all bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="scrollToGettingHere">Find out more</button>
         </div>
         <div v-if="!isPaisley">
           <h2 class="text-2xl">What's on</h2>
           <p class="mt-3 text-muted">See who is trading at the event.</p>
-          <button class="mt-6 bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('traders')">See traders</button>
+          <button class="mt-6 transition-all bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('traders')">See traders</button>
         </div>
         <div v-else>
           <h2 class="text-2xl">Events</h2>
           <p class="mt-3 text-muted">Choirs, bands and family activities every weekend.</p>
-          <button class="mt-6 bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('events')">View events</button>
+          <button class="mt-6 transition-all bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('events')">View events</button>
         </div>
         <div>
           <h2 class="text-2xl">Trade with us</h2>
           <p class="mt-3 text-muted">Bring your business to {{ market.name }}.</p>
-          <button class="mt-6 bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('apply')">Apply for a stall</button>
+          <button class="mt-6 transition-all bg-wine px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-wine-dark" @click="go('apply')">Apply for a stall</button>
         </div>
       </div>
     </section>
@@ -184,7 +184,7 @@ const visitPaisley = [
               :href="url"
               target="_blank"
               rel="noopener"
-              class="border border-wine px-4 py-2 text-xs font-semibold uppercase tracking-widest text-wine hover:bg-wine hover:text-white"
+              class="border transition-all border-wine px-4 py-2 text-xs font-semibold uppercase tracking-widest text-wine hover:bg-wine hover:text-white"
             >
               {{ name }}
             </a>
@@ -219,7 +219,7 @@ const visitPaisley = [
       <div class="relative mx-auto max-w-lg border border-white/40 bg-black/50 px-8 py-10 text-center text-white">
         <h2 class="text-3xl">Get in touch</h2>
         <p class="mt-3 text-white/90">Any questions about {{ market.name }}? Get in touch.</p>
-        <button class="mt-6 border border-white px-6 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-ink" @click="go('contact')">
+        <button class="mt-6 transition-all border border-white px-6 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-ink" @click="go('contact')">
           Contact us
         </button>
       </div>
