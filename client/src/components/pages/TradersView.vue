@@ -70,7 +70,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         @click="open = t"
       >
         <img :src="t.logo_url || placeholder" :alt="t.business_name" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-        <span class="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-3 text-center text-white">{{ t.business_name }}</span>
+        <div class="pointer-events-none absolute inset-0 flex flex-col justify-end">
+          <div class="h-32 bg-gradient-to-t from-black/80 to-transparent"></div>
+          <span class="shrink-0 bg-black/80 px-3 py-2 text-center text-white font-serif text-lg">{{ t.business_name }}</span>
+        </div>
       </button>
     </div>
 

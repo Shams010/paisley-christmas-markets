@@ -24,7 +24,10 @@ const items = [
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="[name, img] in items" :key="name" class="relative aspect-square overflow-hidden border border-line">
         <img :src="img" :alt="name" class="h-full w-full object-cover" />
-        <span class="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-3 text-center text-white">{{ name }}</span>
+        <div class="pointer-events-none absolute inset-0 flex flex-col justify-end">
+          <div class="h-32 bg-gradient-to-t from-black/80 to-transparent"></div>
+          <span class="shrink-0 bg-black/80 px-3 py-2 text-center text-white font-serif text-lg">{{ name }}</span>
+        </div>
       </div>
     </div>
   </section>
