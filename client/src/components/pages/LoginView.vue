@@ -17,6 +17,7 @@ const signedUp = ref(false)
 const DEMO_PASSWORD = 'PaisleyMarket'
 const demoAccounts = [
   ['admin@demo.example', 'Organiser (admin)'],
+  ['trader0@demo.example', 'No application yet, ready to apply'],
   ['trader4@demo.example', 'Approved, stall given'],
   ['trader5@demo.example', 'Under review'],
   ['trader6@demo.example', 'Under review'],
