@@ -1,7 +1,17 @@
 <script setup>
+import facebook from '@/components/pages/img/icon1.png'
+import instagram from '@/components/pages/img/icon2.png'
+import tiktok from '@/components/pages/img/icon3.png'
+
 import { MARKET } from '@/lib/api'
 import { analytics } from '@/lib/analytics'
 import { market, go, statsOff, toggleStats } from '@/lib/site'
+
+const socials = [
+  ['Facebook', facebook],
+  ['Instagram', instagram],
+  ['TikTok', tiktok],
+]
 
 const demoMarkets = [
   ['', 'Paisley Christmas Market'],
@@ -25,14 +35,8 @@ const demoMarkets = [
             {{ statsOff ? 'Turn statistics on' : 'Opt out of statistics' }}
           </button>
         </nav>
-        <div class="flex gap-2" aria-label="Social media">
-          <span
-            v-for="name in ['Facebook', 'Instagram', 'TikTok']"
-            :key="name"
-            class="rounded-full border border-line px-3 py-1 text-xs text-pine"
-          >
-            {{ name }}
-          </span>
+        <div class="flex gap-3" aria-label="Social media">
+          <img v-for="[name, icon] in socials" :key="name" :src="icon" :alt="name" :title="name" class="h-7 w-7 rounded-md object-contain" />
         </div>
       </div>
 

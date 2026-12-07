@@ -45,9 +45,9 @@ async function logOut() {
     :class="tab === 'home' ? 'fixed' : 'sticky shadow-md'"
     :style="overHero ? { background: 'linear-gradient(rgb(0 0 0 / 0.55), transparent)' } : { background: market?.primary_colour ?? '#7a1f2b' }"
   >
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+    <div class="mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-4 py-3 xl:px-6">
       <button class="text-left" :aria-label="`${market?.name ?? 'Market'} home`" @click="navigate('home')">
-        <img v-if="isPaisley" :src="logo" :alt="market?.name" class="h-12 w-auto" />
+        <img v-if="isPaisley" :src="logo" :alt="market?.name" class="h-14 w-auto" />
         <template v-else>
           <span class="block font-serif text-lg font-semibold leading-tight">{{ market?.name ?? 'Loading…' }}</span>
           <span v-if="dateRange" class="block text-xs opacity-80">{{ dateRange }}</span>
